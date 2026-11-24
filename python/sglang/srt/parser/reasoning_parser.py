@@ -1609,7 +1609,7 @@ class DeepSeekV4Detector(BaseReasoningFormatDetector):
             continue_final_message=continue_final_message,
             previous_content=previous_content,
             thinks_internally=True,
-            reasoning_default="explicit_thinking",
+            reasoning_default="thinking",
             force_nonempty_content=force_nonempty_content,
         )
 

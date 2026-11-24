@@ -220,9 +220,13 @@ impl ChatModel {
         let name = reasoning_parser?;
         let default = match think_config(name) {
             Some(config) => config.reasoning_default(),
-            // `DeepSeekV4Detector.reasoning_default`, which Python reads when recipe parses.
+            // The DeepSeek recipe renders thinking on unless the request turns it
+            // off (`thinking: false`, or an effort of "none" normalized into it),
+            // so the reply starts in reasoning by default: `require_reasoning`
+            // must say so, or the engine applies an output grammar from the
+            // first token and a stop string matches inside the reasoning.
             None if self.recipe_parses_output(Some(name), None) == Ok(true) => {
-                ReasoningDefault::off_unless("thinking")
+                ReasoningDefault::on_unless("thinking")
             }
             None => return None,
         };
@@ -1667,7 +1671,10 @@ mod tests {
             chat_encoding_spec: Some("dsv4".into()),
             ..ChatModel::default()
         };
-        assert_eq!(dsv4.thinking(Some("deepseek-v4"), &Map::new()), Some(false));
+        // The DeepSeek recipe thinks unless the request turns it off.
+        assert_eq!(dsv4.thinking(Some("deepseek-v4"), &Map::new()), Some(true));
+        let off = Map::from_iter([("thinking".to_owned(), Value::Bool(false))]);
+        assert_eq!(dsv4.thinking(Some("deepseek-v4"), &off), Some(false));
     }
 
     /// The reason `messages` is not lowered, with a renderer that accepts anything.

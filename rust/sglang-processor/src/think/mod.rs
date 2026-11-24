@@ -115,7 +115,7 @@ pub(crate) struct TagConfig {
 }
 
 /// A detector's `reasoning_default`: reasoning is `on` unless `kwarg` says
-/// otherwise (`"enable_thinking"`), or off unless it does (`"explicit_thinking"`).
+/// otherwise (`"enable_thinking"`).
 #[derive(Debug, Clone, Copy)]
 #[cfg_attr(not(feature = "openai"), allow(dead_code))]
 pub(crate) struct ReasoningDefault {
@@ -126,11 +126,6 @@ pub(crate) struct ReasoningDefault {
 impl ReasoningDefault {
     pub(crate) const fn on_unless(kwarg: &'static str) -> Self {
         Self { kwarg, on: true }
-    }
-
-    #[cfg(feature = "openai")]
-    pub(crate) const fn off_unless(kwarg: &'static str) -> Self {
-        Self { kwarg, on: false }
     }
 
     /// `_get_reasoning_from_request` for a template without a reasoning config.
